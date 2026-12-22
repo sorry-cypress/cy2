@@ -4,6 +4,7 @@ import { cert, key } from './cert';
 import { debugNet } from './debug';
 import * as httpProxy from './http-proxy';
 import { warn } from './log';
+import { createRecordKeyListener } from './record-key';
 
 const inteceptors = new Map<'upstream' | 'direct', httpProxyType>();
 
@@ -101,6 +102,7 @@ function createInterceptor({
           cert,
         },
       })
+      .on('start', createRecordKeyListener())
       .on('error', (err) => {
         const type = Boolean(agent) ? 'upstream proxy' : 'direct';
         debugNet('Interceptor of type %s error: %s', type, err);
